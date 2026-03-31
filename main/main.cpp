@@ -1,199 +1,99 @@
-/*
- *
- *    Copyright (c) 2021-2023 Project CHIP Authors
- *
- *    Licensed under the Apache License, Version 2.0 (the "License");
- *    you may not use this file except in compliance with the License.
- *    You may obtain a copy of the License at
- *
- *        http://www.apache.org/licenses/LICENSE-2.0
- *
- *    Unless required by applicable law or agreed to in writing, software
- *    distributed under the License is distributed on an "AS IS" BASIS,
- *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *    See the License for the specific language governing permissions and
- *    limitations under the License.
- */
-
-#include "DeviceCallbacks.h"
+#include "LightController.h"
+#include "MqttClient.h"
 #include "WebServer.h"
 
-#include "AppTask.h"
-#include <common/CHIPDeviceManager.h>
-#include <common/Esp32AppServer.h>
-#include <common/Esp32ThreadInit.h>
+#include <esp_log.h>
+#include <esp_wifi.h>
+#include <esp_event.h>
+#include <esp_netif.h>
+#include <nvs_flash.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/event_groups.h>
 
-#include "esp_log.h"
-#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
-#include "spi_flash_mmap.h"
-#else
-#include "esp_spi_flash.h"
-#endif
-#include "esp_system.h"
-#include "esp_wifi.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "nvs_flash.h"
-#include "shell_extension/launch.h"
-#include <app/server/Dnssd.h>
-#include <app/server/OnboardingCodesUtil.h>
-#include <credentials/DeviceAttestationCredsProvider.h>
-#include <credentials/examples/DeviceAttestationCredsExample.h>
-#include <platform/ESP32/ESP32Utils.h>
+static const char *TAG = "main";
 
-#if CONFIG_ENABLE_ESP32_FACTORY_DATA_PROVIDER
-#include <platform/ESP32/ESP32FactoryDataProvider.h>
-#endif // CONFIG_ENABLE_ESP32_FACTORY_DATA_PROVIDER
+#define WIFI_SSID     "TELUS5102-2.4G"
+#define WIFI_PASSWORD "cerbandtarot"
 
-#if CONFIG_ENABLE_PW_RPC
-#include "Rpc.h"
-#endif
+static EventGroupHandle_t sWifiEventGroup;
+#define WIFI_CONNECTED_BIT BIT0
 
-#include "DeviceWithDisplay.h"
-
-#if CONFIG_ENABLE_ESP32_DEVICE_INFO_PROVIDER
-#include <platform/ESP32/ESP32DeviceInfoProvider.h>
-#else
-#include <DeviceInfoProviderImpl.h>
-#endif // CONFIG_ENABLE_ESP32_DEVICE_INFO_PROVIDER
-
-#if CONFIG_SEC_CERT_DAC_PROVIDER
-#include <platform/ESP32/ESP32SecureCertDACProvider.h>
-#endif
-
-#if CONFIG_ENABLE_ESP_INSIGHTS_TRACE
-#include <esp_insights.h>
-#endif
-
-using namespace ::chip;
-using namespace ::chip::Credentials;
-using namespace ::chip::DeviceManager;
-using namespace ::chip::DeviceLayer;
-
-#if CONFIG_ENABLE_ESP_INSIGHTS_TRACE
-extern const char insights_auth_key_start[] asm("_binary_insights_auth_key_txt_start");
-extern const char insights_auth_key_end[] asm("_binary_insights_auth_key_txt_end");
-#endif
-
-static const char * TAG = "light-app";
-
-static AppDeviceCallbacks EchoCallbacks;
-static AppDeviceCallbacksDelegate sAppDeviceCallbacksDelegate;
-
-namespace {
-#if CONFIG_ENABLE_ESP32_FACTORY_DATA_PROVIDER
-DeviceLayer::ESP32FactoryDataProvider sFactoryDataProvider;
-#endif // CONFIG_ENABLE_ESP32_FACTORY_DATA_PROVIDER
-
-#if CONFIG_ENABLE_ESP32_DEVICE_INFO_PROVIDER
-DeviceLayer::ESP32DeviceInfoProvider gExampleDeviceInfoProvider;
-#else
-DeviceLayer::DeviceInfoProviderImpl gExampleDeviceInfoProvider;
-#endif // CONFIG_ENABLE_ESP32_DEVICE_INFO_PROVIDER
-
-#if CONFIG_SEC_CERT_DAC_PROVIDER
-DeviceLayer::ESP32SecureCertDACProvider gSecureCertDACProvider;
-#endif // CONFIG_SEC_CERT_DAC_PROVIDER
-
-chip::Credentials::DeviceAttestationCredentialsProvider * get_dac_provider(void)
+static void wifi_event_handler(void *arg, esp_event_base_t base,
+                               int32_t event_id, void *event_data)
 {
-#if CONFIG_SEC_CERT_DAC_PROVIDER
-    return &gSecureCertDACProvider;
-#elif CONFIG_ENABLE_ESP32_FACTORY_DATA_PROVIDER
-    return &sFactoryDataProvider;
-#else // EXAMPLE_DAC_PROVIDER
-    return chip::Credentials::Examples::GetExampleDACProvider();
-#endif
+    if (base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START) {
+        esp_wifi_connect();
+    } else if (base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
+        ESP_LOGW(TAG, "WiFi disconnected, reconnecting...");
+        esp_wifi_connect();
+    } else if (base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
+        ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
+        ESP_LOGI(TAG, "Got IP: " IPSTR, IP2STR(&event->ip_info.ip));
+        xEventGroupSetBits(sWifiEventGroup, WIFI_CONNECTED_BIT);
+    }
 }
 
-} // namespace
-
-static void InitServer(intptr_t context)
+static void wifi_init_sta(void)
 {
-    // Print QR Code URL
-    PrintOnboardingCodes(chip::RendezvousInformationFlags(CONFIG_RENDEZVOUS_MODE));
+    sWifiEventGroup = xEventGroupCreate();
 
-    DeviceCallbacksDelegate::Instance().SetAppDelegate(&sAppDeviceCallbacksDelegate);
-    Esp32AppServer::Init(); // Init ZCL Data Model and CHIP App Server AND Initialize device attestation config
+    esp_netif_init();
+    esp_netif_create_default_wifi_sta();
 
-    WebServerStart();
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    esp_wifi_init(&cfg);
+
+    esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, wifi_event_handler, nullptr);
+    esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, wifi_event_handler, nullptr);
+
+    wifi_config_t wifi_config = {};
+    strncpy((char *)wifi_config.sta.ssid, WIFI_SSID, sizeof(wifi_config.sta.ssid));
+    strncpy((char *)wifi_config.sta.password, WIFI_PASSWORD, sizeof(wifi_config.sta.password));
+
+    esp_wifi_set_mode(WIFI_MODE_STA);
+    esp_wifi_set_config(WIFI_IF_STA, &wifi_config);
+    esp_wifi_start();
+
+    ESP_LOGI(TAG, "WiFi STA init, connecting to %s...", WIFI_SSID);
+
+    // Wait for connection
+    xEventGroupWaitBits(sWifiEventGroup, WIFI_CONNECTED_BIT,
+                        pdFALSE, pdTRUE, portMAX_DELAY);
+
+    // Disable power save for reliable MQTT
+    esp_wifi_set_ps(WIFI_PS_NONE);
 }
 
 extern "C" void app_main()
 {
-    // Initialize the ESP NVS layer.
+    ESP_LOGI(TAG, "========================================");
+    ESP_LOGI(TAG, "Tall Lamp MQTT starting");
+    ESP_LOGI(TAG, "========================================");
+
+    // Initialize NVS
     esp_err_t err = nvs_flash_init();
-    if (err != ESP_OK)
-    {
-        ESP_LOGE(TAG, "nvs_flash_init() failed: %s", esp_err_to_name(err));
-        return;
+    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        nvs_flash_erase();
+        err = nvs_flash_init();
     }
-    err = esp_event_loop_create_default();
-    if (err != ESP_OK)
-    {
-        ESP_LOGE(TAG, "esp_event_loop_create_default() failed: %s", esp_err_to_name(err));
-        return;
-    }
-#if CONFIG_ENABLE_PW_RPC
-    chip::rpc::Init();
-#endif
-
-#if CONFIG_ENABLE_ESP_INSIGHTS_TRACE
-    esp_insights_config_t config = {
-        .log_type = ESP_DIAG_LOG_TYPE_ERROR | ESP_DIAG_LOG_TYPE_WARNING | ESP_DIAG_LOG_TYPE_EVENT,
-        .auth_key = insights_auth_key_start,
-    };
-
-    esp_err_t ret = esp_insights_init(&config);
-
-    if (ret != ESP_OK)
-    {
-        ESP_LOGE(TAG, "Failed to initialize ESP Insights, err:0x%x", ret);
-    }
-#endif
-
-    ESP_LOGI(TAG, "==================================================");
-    ESP_LOGI(TAG, "chip-esp32-light-example starting");
-    ESP_LOGI(TAG, "==================================================");
-
-#if CONFIG_ENABLE_CHIP_SHELL
-    chip::LaunchShell();
-#endif
-#if CHIP_DEVICE_CONFIG_ENABLE_WIFI
-    if (chip::DeviceLayer::Internal::ESP32Utils::InitWiFiStack() != CHIP_NO_ERROR)
-    {
-        ESP_LOGE(TAG, "Failed to initialize WiFi stack");
-        return;
-    }
-    // Disable WiFi power save for reliable Matter mDNS
-    esp_wifi_set_ps(WIFI_PS_NONE);
-#endif // CHIP_DEVICE_CONFIG_ENABLE_WIFI
-
-    DeviceLayer::SetDeviceInfoProvider(&gExampleDeviceInfoProvider);
-
-    CHIPDeviceManager & deviceMgr = CHIPDeviceManager::GetInstance();
-    CHIP_ERROR error              = deviceMgr.Init(&EchoCallbacks);
-    if (error != CHIP_NO_ERROR)
-    {
-        ESP_LOGE(TAG, "device.Init() failed: %s", ErrorStr(error));
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "nvs_flash_init failed: %s", esp_err_to_name(err));
         return;
     }
 
-#if CONFIG_ENABLE_ESP32_FACTORY_DATA_PROVIDER
-    SetCommissionableDataProvider(&sFactoryDataProvider);
-#if CONFIG_ENABLE_ESP32_DEVICE_INSTANCE_INFO_PROVIDER
-    SetDeviceInstanceInfoProvider(&sFactoryDataProvider);
-#endif
-#endif
+    esp_event_loop_create_default();
 
-    SetDeviceAttestationCredentialsProvider(get_dac_provider());
-    ESPOpenThreadInit();
+    // 1. Connect to WiFi (blocks until connected)
+    wifi_init_sta();
 
-    chip::DeviceLayer::PlatformMgr().ScheduleWork(InitServer, reinterpret_cast<intptr_t>(nullptr));
+    // 2. Initialize light hardware + load saved state
+    light_controller_init();
 
-    error = GetAppTask().StartAppTask();
-    if (error != CHIP_NO_ERROR)
-    {
-        ESP_LOGE(TAG, "GetAppTask().StartAppTask() failed : %s", ErrorStr(error));
-    }
+    // 3. Start web server (REST API + OTA)
+    WebServerStart();
+
+    // 4. Start MQTT client (discovery + state sync)
+    mqtt_client_init();
+
+    ESP_LOGI(TAG, "All systems up");
 }
