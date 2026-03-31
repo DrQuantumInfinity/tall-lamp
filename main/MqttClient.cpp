@@ -51,7 +51,7 @@ void mqtt_publish_state(void)
     LightState st = light_controller_get_state();
     char buf[128];
     snprintf(buf, sizeof(buf),
-        "{\"state\":\"%s\",\"brightness\":%d,\"color_temp\":%d}",
+        "{\"state\":\"%s\",\"brightness\":%d,\"color_temp\":%d,\"color_mode\":\"color_temp\"}",
         st.on ? "ON" : "OFF", st.brightness, st.color_temp);
 
     esp_mqtt_client_publish(sClient, STATE_TOPIC, buf, 0, 1, 1);  // QoS 1, retained
@@ -68,7 +68,7 @@ static void publish_discovery(void)
         "\"command_topic\":\"TallLamp/set\","
         "\"brightness\":true,"
         "\"brightness_scale\":255,"
-        "\"color_temp\":true,"
+        "\"supported_color_modes\":[\"color_temp\"],"
         "\"min_mireds\":153,"
         "\"max_mireds\":500,"
         "\"availability_topic\":\"TallLamp/available\","
