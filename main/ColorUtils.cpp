@@ -18,7 +18,7 @@
 
 static const char * TAG = "ColorUtils";
 
-float lerp(float from, float to, float t)
+float color_lerp(float from, float to, float t)
 {
     return from + (to - from) * t;
 }
@@ -34,10 +34,10 @@ float invLerp(float from, float to, float value, bool clamp)
     return prop;
 }
 
-float remap(float origFrom, float origTo, float targetFrom, float targetTo, float value)
+float color_remap(float origFrom, float origTo, float targetFrom, float targetTo, float value)
 {
     float rel = invLerp(origFrom, origTo, value);
-    return lerp(targetFrom, targetTo, rel);
+    return color_lerp(targetFrom, targetTo, rel);
 }
 
 std::vector<float> multiLerp(std::vector<float> boundaries, float target)

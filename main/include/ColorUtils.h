@@ -21,7 +21,7 @@
 #include <math.h>
 #include <vector>
 
-float lerp(float from, float to, float t);
+float color_lerp(float from, float to, float t);
 float invLerp(float from, float to, float value, bool clamp = true);
-float remap(float origFrom, float origTo, float targetFrom, float targetTo, float value);
+float color_remap(float origFrom, float origTo, float targetFrom, float targetTo, float value);
 std::vector<float> multiLerp(std::vector<float> boundaries, float target);
