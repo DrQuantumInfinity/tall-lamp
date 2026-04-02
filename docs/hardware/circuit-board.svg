@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0.1in" height="0.6in" viewBox="0 0 10 60">
+  <!-- Background (PCB green) -->
+  <rect width="10" height="60" fill="#1a472a"/>
+
+  <!-- Copper traces -->
+  <line x1="5" y1="0" x2="5" y2="12" stroke="#c9a227" stroke-width="1.5"/>
+  <line x1="5" y1="12" x2="2" y2="18" stroke="#c9a227" stroke-width="1"/>
+  <line x1="5" y1="12" x2="8" y2="18" stroke="#c9a227" stroke-width="1"/>
+  <line x1="2" y1="18" x2="2" y2="28" stroke="#c9a227" stroke-width="1"/>
+  <line x1="8" y1="18" x2="8" y2="25" stroke="#c9a227" stroke-width="1"/>
+  <line x1="5" y1="32" x2="5" y2="42" stroke="#c9a227" stroke-width="1.5"/>
+  <line x1="2" y1="28" x2="5" y2="32" stroke="#c9a227" stroke-width="1"/>
+  <line x1="5" y1="42" x2="3" y2="48" stroke="#c9a227" stroke-width="1"/>
+  <line x1="5" y1="42" x2="7" y2="48" stroke="#c9a227" stroke-width="1"/>
+  <line x1="3" y1="48" x2="3" y2="60" stroke="#c9a227" stroke-width="1"/>
+  <line x1="7" y1="48" x2="7" y2="55" stroke="#c9a227" stroke-width="1"/>
+
+  <!-- Solder pads / Vias -->
+  <circle cx="5" cy="5" r="2" fill="#c9a227"/>
+  <circle cx="5" cy="5" r="1" fill="#1a472a"/>
+
+  <circle cx="2" cy="23" r="1.5" fill="#c9a227"/>
+  <circle cx="2" cy="23" r="0.6" fill="#1a472a"/>
+
+  <circle cx="8" cy="25" r="1.5" fill="#c9a227"/>
+  <circle cx="8" cy="25" r="0.6" fill="#1a472a"/>
+
+  <circle cx="5" cy="37" r="2" fill="#c9a227"/>
+  <circle cx="5" cy="37" r="1" fill="#1a472a"/>
+
+  <circle cx="7" cy="55" r="1.5" fill="#c9a227"/>
+  <circle cx="7" cy="55" r="0.6" fill="#1a472a"/>
+
+  <!-- Small SMD pads -->
+  <rect x="1" y="44" width="2" height="1.5" fill="#c9a227" rx="0.3"/>
+  <rect x="7" y="30" width="2" height="1.5" fill="#c9a227" rx="0.3"/>
+</svg>

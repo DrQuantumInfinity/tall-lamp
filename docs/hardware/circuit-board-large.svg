@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1in" height="6in" viewBox="0 0 100 600">
+  <!-- Background (PCB green) -->
+  <rect width="100" height="600" fill="#1a472a"/>
+
+  <!-- Grid pattern for PCB texture -->
+  <defs>
+    <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#1d5232" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="100" height="600" fill="url(#grid)"/>
+
+  <!-- Main vertical traces -->
+  <line x1="20" y1="0" x2="20" y2="120" stroke="#c9a227" stroke-width="3"/>
+  <line x1="50" y1="0" x2="50" y2="80" stroke="#c9a227" stroke-width="4"/>
+  <line x1="80" y1="0" x2="80" y2="150" stroke="#c9a227" stroke-width="3"/>
+
+  <!-- Horizontal connections top section -->
+  <line x1="20" y1="60" x2="50" y2="60" stroke="#c9a227" stroke-width="2"/>
+  <line x1="50" y1="80" x2="80" y2="80" stroke="#c9a227" stroke-width="2"/>
+
+  <!-- IC chip footprint -->
+  <rect x="30" y="100" width="40" height="60" fill="#222" stroke="#c9a227" stroke-width="1"/>
+  <circle cx="35" cy="105" r="2" fill="#444"/>
+  <!-- IC pins left -->
+  <rect x="22" y="110" width="10" height="4" fill="#c9a227"/>
+  <rect x="22" y="120" width="10" height="4" fill="#c9a227"/>
+  <rect x="22" y="130" width="10" height="4" fill="#c9a227"/>
+  <rect x="22" y="140" width="10" height="4" fill="#c9a227"/>
+  <!-- IC pins right -->
+  <rect x="68" y="110" width="10" height="4" fill="#c9a227"/>
+  <rect x="68" y="120" width="10" height="4" fill="#c9a227"/>
+  <rect x="68" y="130" width="10" height="4" fill="#c9a227"/>
+  <rect x="68" y="140" width="10" height="4" fill="#c9a227"/>
+
+  <!-- Traces from IC -->
+  <line x1="22" y1="112" x2="10" y2="112" stroke="#c9a227" stroke-width="2"/>
+  <line x1="10" y1="112" x2="10" y2="200" stroke="#c9a227" stroke-width="2"/>
+  <line x1="22" y1="132" x2="15" y2="132" stroke="#c9a227" stroke-width="2"/>
+  <line x1="15" y1="132" x2="15" y2="250" stroke="#c9a227" stroke-width="2"/>
+  <line x1="78" y1="112" x2="90" y2="112" stroke="#c9a227" stroke-width="2"/>
+  <line x1="90" y1="112" x2="90" y2="220" stroke="#c9a227" stroke-width="2"/>
+  <line x1="78" y1="142" x2="85" y2="142" stroke="#c9a227" stroke-width="2"/>
+  <line x1="85" y1="142" x2="85" y2="280" stroke="#c9a227" stroke-width="2"/>
+
+  <!-- Resistors -->
+  <rect x="25" y="200" width="20" height="8" fill="#8B4513" stroke="#c9a227" stroke-width="0.5"/>
+  <line x1="35" y1="208" x2="35" y2="240" stroke="#c9a227" stroke-width="2"/>
+  <rect x="55" y="220" width="20" height="8" fill="#8B4513" stroke="#c9a227" stroke-width="0.5"/>
+  <line x1="65" y1="228" x2="65" y2="260" stroke="#c9a227" stroke-width="2"/>
+
+  <!-- Capacitors -->
+  <rect x="10" y="260" width="12" height="20" fill="#d4a574" stroke="#c9a227" stroke-width="0.5"/>
+  <rect x="78" y="280" width="12" height="20" fill="#d4a574" stroke="#c9a227" stroke-width="0.5"/>
+
+  <!-- Vias section -->
+  <circle cx="35" cy="250" r="5" fill="#c9a227"/>
+  <circle cx="35" cy="250" r="2.5" fill="#1a472a"/>
+  <circle cx="65" cy="270" r="5" fill="#c9a227"/>
+  <circle cx="65" cy="270" r="2.5" fill="#1a472a"/>
+  <circle cx="16" cy="290" r="4" fill="#c9a227"/>
+  <circle cx="16" cy="290" r="2" fill="#1a472a"/>
+  <circle cx="84" cy="310" r="4" fill="#c9a227"/>
+  <circle cx="84" cy="310" r="2" fill="#1a472a"/>
+
+  <!-- Middle section traces -->
+  <line x1="35" y1="250" x2="35" y2="320" stroke="#c9a227" stroke-width="2"/>
+  <line x1="65" y1="270" x2="65" y2="350" stroke="#c9a227" stroke-width="2"/>
+  <line x1="35" y1="320" x2="65" y2="350" stroke="#c9a227" stroke-width="2"/>
+  <line x1="16" y1="290" x2="16" y2="380" stroke="#c9a227" stroke-width="2"/>
+  <line x1="84" y1="310" x2="84" y2="400" stroke="#c9a227" stroke-width="2"/>
+
+  <!-- LED footprints -->
+  <circle cx="25" cy="380" r="8" fill="none" stroke="#c9a227" stroke-width="2"/>
+  <circle cx="25" cy="380" r="4" fill="#c9a227"/>
+  <line x1="16" y1="380" x2="17" y2="380" stroke="#c9a227" stroke-width="2"/>
+  <circle cx="75" cy="400" r="8" fill="none" stroke="#c9a227" stroke-width="2"/>
+  <circle cx="75" cy="400" r="4" fill="#c9a227"/>
+  <line x1="84" y1="400" x2="83" y2="400" stroke="#c9a227" stroke-width="2"/>
+
+  <!-- Connector pads bottom -->
+  <rect x="15" y="420" width="10" height="15" fill="#c9a227" rx="1"/>
+  <rect x="30" y="420" width="10" height="15" fill="#c9a227" rx="1"/>
+  <rect x="45" y="420" width="10" height="15" fill="#c9a227" rx="1"/>
+  <rect x="60" y="420" width="10" height="15" fill="#c9a227" rx="1"/>
+  <rect x="75" y="420" width="10" height="15" fill="#c9a227" rx="1"/>
+
+  <!-- Traces to connector -->
+  <line x1="25" y1="388" x2="25" y2="420" stroke="#c9a227" stroke-width="2"/>
+  <line x1="35" y1="350" x2="35" y2="420" stroke="#c9a227" stroke-width="2"/>
+  <line x1="50" y1="350" x2="50" y2="420" stroke="#c9a227" stroke-width="3"/>
+  <line x1="65" y1="350" x2="65" y2="420" stroke="#c9a227" stroke-width="2"/>
+  <line x1="75" y1="408" x2="75" y2="420" stroke="#c9a227" stroke-width="2"/>
+
+  <!-- Lower section - more components -->
+  <line x1="20" y1="450" x2="20" y2="520" stroke="#c9a227" stroke-width="2"/>
+  <line x1="50" y1="450" x2="50" y2="550" stroke="#c9a227" stroke-width="3"/>
+  <line x1="80" y1="450" x2="80" y2="500" stroke="#c9a227" stroke-width="2"/>
+
+  <!-- Small SMD components -->
+  <rect x="8" y="480" width="8" height="4" fill="#333" stroke="#c9a227" stroke-width="0.5"/>
+  <rect x="84" y="470" width="8" height="4" fill="#333" stroke="#c9a227" stroke-width="0.5"/>
+  <rect x="30" y="500" width="8" height="4" fill="#333" stroke="#c9a227" stroke-width="0.5"/>
+  <rect x="62" y="510" width="8" height="4" fill="#333" stroke="#c9a227" stroke-width="0.5"/>
+
+  <!-- Bottom vias -->
+  <circle cx="20" cy="520" r="5" fill="#c9a227"/>
+  <circle cx="20" cy="520" r="2.5" fill="#1a472a"/>
+  <circle cx="80" cy="500" r="5" fill="#c9a227"/>
+  <circle cx="80" cy="500" r="2.5" fill="#1a472a"/>
+
+  <!-- Bottom traces -->
+  <line x1="20" y1="520" x2="20" y2="560" stroke="#c9a227" stroke-width="2"/>
+  <line x1="20" y1="560" x2="50" y2="560" stroke="#c9a227" stroke-width="2"/>
+  <line x1="80" y1="500" x2="80" y2="540" stroke="#c9a227" stroke-width="2"/>
+  <line x1="80" y1="540" x2="50" y2="560" stroke="#c9a227" stroke-width="2"/>
+
+  <!-- Bottom connector -->
+  <rect x="35" y="570" width="30" height="25" fill="none" stroke="#c9a227" stroke-width="2"/>
+  <circle cx="42" cy="582" r="4" fill="#c9a227"/>
+  <circle cx="42" cy="582" r="2" fill="#1a472a"/>
+  <circle cx="58" cy="582" r="4" fill="#c9a227"/>
+  <circle cx="58" cy="582" r="2" fill="#1a472a"/>
+  <line x1="50" y1="560" x2="50" y2="570" stroke="#c9a227" stroke-width="3"/>
+
+  <!-- Mounting holes -->
+  <circle cx="10" cy="10" r="5" fill="#1a472a" stroke="#c9a227" stroke-width="1.5"/>
+  <circle cx="90" cy="10" r="5" fill="#1a472a" stroke="#c9a227" stroke-width="1.5"/>
+  <circle cx="10" cy="590" r="5" fill="#1a472a" stroke="#c9a227" stroke-width="1.5"/>
+  <circle cx="90" cy="590" r="5" fill="#1a472a" stroke="#c9a227" stroke-width="1.5"/>
+
+  <!-- Silkscreen labels -->
+  <text x="50" y="98" font-family="monospace" font-size="6" fill="#fff" text-anchor="middle">U1</text>
+  <text x="35" y="198" font-family="monospace" font-size="5" fill="#fff" text-anchor="middle">R1</text>
+  <text x="65" y="218" font-family="monospace" font-size="5" fill="#fff" text-anchor="middle">R2</text>
+  <text x="16" y="258" font-family="monospace" font-size="5" fill="#fff" text-anchor="middle">C1</text>
+  <text x="84" y="278" font-family="monospace" font-size="5" fill="#fff" text-anchor="middle">C2</text>
+  <text x="25" cy="365" font-family="monospace" font-size="5" fill="#fff" text-anchor="middle">D1</text>
+  <text x="75" y="385" font-family="monospace" font-size="5" fill="#fff" text-anchor="middle">D2</text>
+  <text x="50" y="418" font-family="monospace" font-size="5" fill="#fff" text-anchor="middle">J1</text>
+</svg>
